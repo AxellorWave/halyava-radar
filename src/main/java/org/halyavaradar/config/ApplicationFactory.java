@@ -1,5 +1,6 @@
 package org.halyavaradar.config;
 
+import lombok.Getter;
 import org.halyavaradar.core.http.ApiHttpClient;
 import org.halyavaradar.core.service.ApiAggregator;
 import org.halyavaradar.core.service.StorageService;
@@ -25,6 +26,7 @@ import java.time.Duration;
 import java.util.List;
 
 public class ApplicationFactory implements StorageServiceFactory, AutoCloseable {
+    @Getter
     private final JsonMapper jsonMapper;
     private final HttpClient httpClient;
     private final ApiHttpClient apiHttpClient;
@@ -85,8 +87,5 @@ public class ApplicationFactory implements StorageServiceFactory, AutoCloseable 
         return new ApiAggregator(sourceRegistry);
     }
 
-    public JsonMapper getJsonMapper() {
-        return jsonMapper;
-    }
 }
 

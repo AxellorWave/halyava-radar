@@ -39,6 +39,7 @@ public class FetchCommand implements Callable<Integer> {
             split = ",",
             description = "Источники через запятую. По умолчанию — все."
     )
+    @SuppressWarnings("unused")
     private List<String> sources;
 
     @CommandLine.Option(
@@ -46,6 +47,7 @@ public class FetchCommand implements Callable<Integer> {
             defaultValue = "JSON",
             description = "Формат файла: ${COMPLETION-CANDIDATES}. По умолчанию: ${DEFAULT-VALUE}."
     )
+    @SuppressWarnings("unused")
     private StorageFormat format;
 
     @CommandLine.Option(
@@ -53,6 +55,7 @@ public class FetchCommand implements Callable<Integer> {
             defaultValue = "OVERWRITE",
             description = "Режим записи: ${COMPLETION-CANDIDATES}. По умолчанию: ${DEFAULT-VALUE}."
     )
+    @SuppressWarnings("unused")
     private WriteMode mode;
 
     @CommandLine.Option(
@@ -60,6 +63,7 @@ public class FetchCommand implements Callable<Integer> {
             required = true,
             description = "Путь к файлу."
     )
+    @SuppressWarnings("unused")
     private Path filePath;
 
     @CommandLine.Option(
@@ -67,9 +71,11 @@ public class FetchCommand implements Callable<Integer> {
             usageHelp = true,
             description = "Показать справку."
     )
+    @SuppressWarnings("unused")
     private boolean help;
 
     @CommandLine.Spec
+    @SuppressWarnings("unused")
     private CommandLine.Model.CommandSpec spec;
 
     @Override

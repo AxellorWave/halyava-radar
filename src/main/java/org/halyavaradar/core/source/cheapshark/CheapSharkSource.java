@@ -8,11 +8,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
 import java.time.Clock;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @Slf4j
 public class CheapSharkSource implements ApiSource {
@@ -71,9 +67,8 @@ public class CheapSharkSource implements ApiSource {
     }
 
     private Set<String> fetchDealIds() {
-        Set<String> dealIds = new LinkedHashSet<>();
         String discountsJson = httpClient.get(discountsUri, REQUEST_HEADERS);
-        dealIds.addAll(mapper.readDealIds(discountsJson));
+        Set<String> dealIds = new LinkedHashSet<>(mapper.readDealIds(discountsJson));
         String freeDealsJson = httpClient.get(freeDealsUri, REQUEST_HEADERS);
         dealIds.addAll(mapper.readDealIds(freeDealsJson));
         return dealIds;

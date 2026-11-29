@@ -41,7 +41,7 @@ public class JsonFileStorage implements FileStorage {
             return new ArrayList<>();
         }
         String json = Files.readString(filePath, StandardCharsets.UTF_8);
-        return jsonMapper.readValue(json, new TypeReference<List<ApiRecord>>() {
+        return jsonMapper.readValue(json, new TypeReference<>() {
         });
     }
 

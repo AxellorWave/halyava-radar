@@ -16,9 +16,11 @@ public class RadarCommand implements Runnable {
             usageHelp = true,
             description = "Показать справку."
     )
+    @SuppressWarnings("unused")
     private boolean help;
 
     @CommandLine.Spec
+    @SuppressWarnings("unused")
     private CommandLine.Model.CommandSpec spec;
 
     @Override

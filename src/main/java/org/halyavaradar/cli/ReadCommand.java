@@ -34,6 +34,7 @@ public class ReadCommand implements Callable<Integer> {
             defaultValue = "JSON",
             description = "Формат файла: ${COMPLETION-CANDIDATES}. По умолчанию: ${DEFAULT-VALUE}."
     )
+    @SuppressWarnings("unused")
     private StorageFormat format;
 
     @CommandLine.Option(
@@ -41,12 +42,14 @@ public class ReadCommand implements Callable<Integer> {
             required = true,
             description = "Путь к файлу."
     )
+    @SuppressWarnings("unused")
     private Path filePath;
 
     @CommandLine.Option(
             names = "--source",
             description = "Показать записи только указанного источника."
     )
+    @SuppressWarnings("unused")
     private String source;
 
     @CommandLine.Option(
@@ -54,9 +57,11 @@ public class ReadCommand implements Callable<Integer> {
             usageHelp = true,
             description = "Показать справку."
     )
+    @SuppressWarnings("unused")
     private boolean help;
 
     @CommandLine.Spec
+    @SuppressWarnings("unused")
     private CommandLine.Model.CommandSpec spec;
 
     @Override

@@ -22,7 +22,7 @@ public class ApiHttpClient {
 
     public String get(URI uri, Map<String, String> headers) {
         HttpRequest.Builder builder = HttpRequest.newBuilder(uri).timeout(requestTimeout).GET();
-        headers.forEach((name, value) -> builder.header(name, value));
+        headers.forEach(builder::header);
         HttpRequest request = builder.build();
         try {
             log.debug("Отправка HTTP GET: сервер={}", uri.getHost());
