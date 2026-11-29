@@ -8,8 +8,6 @@ public final class JsonMapperFactory {
     }
 
     public static JsonMapper create() {
-        return JsonMapper.builder()
-                .enable(JsonNodeFeature.USE_BIG_DECIMAL_FOR_FLOATS)
-                .build();
+        return JsonMapper.builder().enable(JsonNodeFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
     }
 }

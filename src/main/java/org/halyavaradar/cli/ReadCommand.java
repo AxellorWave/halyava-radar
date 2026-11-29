@@ -9,18 +9,14 @@ import picocli.CommandLine;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.concurrent.Callable;
 
 @Slf4j
-@CommandLine.Command(
-        name = "read",
-        description = "Прочитать сохранённые записи из файла.",
-        synopsisHeading = "Использование: ",
-        optionListHeading = "%nПараметры:%n"
-)
-public class ReadCommand implements Callable<Integer> {
+@CommandLine.Command(name = "read", description = "Прочитать сохранённые записи из файла.",
+        synopsisHeading = "Использование: ", optionListHeading = "%nПараметры:%n")
+public class ReadCommand implements Runnable {
     private final StorageServiceFactory storageServiceFactory;
     private final JsonMapper jsonMapper;
 
@@ -29,34 +25,20 @@ public class ReadCommand implements Callable<Integer> {
         this.jsonMapper = jsonMapper;
     }
 
-    @CommandLine.Option(
-            names = "--format",
-            defaultValue = "JSON",
-            description = "Формат файла: ${COMPLETION-CANDIDATES}. По умолчанию: ${DEFAULT-VALUE}."
-    )
+    @CommandLine.Option(names = "--format", defaultValue = "JSON",
+            description = "Формат файла: ${COMPLETION-CANDIDATES}. По умолчанию: ${DEFAULT-VALUE}.")
     @SuppressWarnings("unused")
     private StorageFormat format;
 
-    @CommandLine.Option(
-            names = "--path",
-            required = true,
-            description = "Путь к файлу."
-    )
+    @CommandLine.Option(names = "--path", required = true, description = "Путь к файлу.")
     @SuppressWarnings("unused")
     private Path filePath;
 
-    @CommandLine.Option(
-            names = "--source",
-            description = "Показать записи только указанного источника."
-    )
+    @CommandLine.Option(names = "--source", description = "Показать записи только указанного источника.")
     @SuppressWarnings("unused")
     private String source;
 
-    @CommandLine.Option(
-            names = {"-h", "--help"},
-            usageHelp = true,
-            description = "Показать справку."
-    )
+    @CommandLine.Option(names = {"-h", "--help"}, usageHelp = true, description = "Показать справку.")
     @SuppressWarnings("unused")
     private boolean help;
 
@@ -65,10 +47,15 @@ public class ReadCommand implements Callable<Integer> {
     private CommandLine.Model.CommandSpec spec;
 
     @Override
-    public Integer call() throws IOException {
+    public void run() {
         log.info("Просмотр файла: файл={}, формат={}, фильтр по источнику={}", filePath, format, source);
         StorageService storageService = storageServiceFactory.createStorageService(filePath, format);
-        List<ApiRecord> records = storageService.read();
+        List<ApiRecord> records;
+        try {
+            records = storageService.read();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Не удалось прочитать файл: " + filePath, e);
+        }
         if (source != null) {
             records = records.stream().filter(record -> source.equals(record.source())).toList();
             if (records.isEmpty()) {
@@ -79,6 +66,5 @@ public class ReadCommand implements Callable<Integer> {
         String json = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(records);
         spec.commandLine().getOut().println(json);
         log.info("Выведено записей: {}", records.size());
-        return 0;
     }
 }

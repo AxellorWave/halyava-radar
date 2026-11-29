@@ -45,30 +45,18 @@ public class ApplicationFactory implements StorageServiceFactory, AutoCloseable 
     }
 
     public SourceRegistry createSourceRegistry() {
-        CheapSharkSource cheapSharkSource = new CheapSharkSource(
-                apiHttpClient,
-                new CheapSharkMapper(jsonMapper),
+        CheapSharkSource cheapSharkSource = new CheapSharkSource(apiHttpClient, new CheapSharkMapper(jsonMapper),
                 jsonMapper,
                 URI.create("https://www.cheapshark.com/api/1.0/deals?storeID=7&upperPrice=10&pageSize=2&onSale=1"),
                 URI.create("https://www.cheapshark.com/api/1.0/deals?upperPrice=0&pageSize=2"),
-                clock
-        );
-        FreeToGameSource freeToGameSource = new FreeToGameSource(
-                apiHttpClient,
-                new FreeToGameMapper(jsonMapper),
+                clock);
+        FreeToGameSource freeToGameSource = new FreeToGameSource(apiHttpClient, new FreeToGameMapper(jsonMapper),
                 jsonMapper,
                 URI.create("https://www.freetogame.com/api/games?platform=pc&category=shooter&sort-by=release-date"),
-                2,
-                clock
-        );
+                2, clock);
 
-        KursRublyaSource kursRublyaSource = new KursRublyaSource(
-                apiHttpClient,
-                new KursRublyaMapper(jsonMapper),
-                jsonMapper,
-                URI.create("https://kurs-rublya.ru/api/v1/rates/USD/series/?limit=3"),
-                clock
-        );
+        KursRublyaSource kursRublyaSource = new KursRublyaSource(apiHttpClient, new KursRublyaMapper(jsonMapper),
+                jsonMapper, URI.create("https://kurs-rublya.ru/api/v1/rates/USD/series/?limit=3"), clock);
 
         return new SourceRegistry(List.of(cheapSharkSource, freeToGameSource, kursRublyaSource));
     }
@@ -86,6 +74,4 @@ public class ApplicationFactory implements StorageServiceFactory, AutoCloseable 
     public ApiAggregator createAggregator(SourceRegistry sourceRegistry) {
         return new ApiAggregator(sourceRegistry);
     }
-
 }
-

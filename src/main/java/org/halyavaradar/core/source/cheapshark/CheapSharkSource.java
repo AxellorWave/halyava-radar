@@ -22,14 +22,8 @@ public class CheapSharkSource implements ApiSource {
     private final URI freeDealsUri;
     private final Clock clock;
 
-    public CheapSharkSource(
-            ApiHttpClient httpClient,
-            CheapSharkMapper mapper,
-            JsonMapper jsonMapper,
-            URI discountsUri,
-            URI freeDealsUri,
-            Clock clock
-    ) {
+    public CheapSharkSource(ApiHttpClient httpClient, CheapSharkMapper mapper, JsonMapper jsonMapper,
+                            URI discountsUri, URI freeDealsUri, Clock clock) {
         this.httpClient = httpClient;
         this.mapper = mapper;
         this.jsonMapper = jsonMapper;
@@ -81,12 +75,7 @@ public class CheapSharkSource implements ApiSource {
     }
 
     private ApiRecord toRecord(CheapSharkData data) {
-        return new ApiRecord(
-                SOURCE_NAME,
-                data.title(),
-                "https://www.cheapshark.com/redirect?dealID=" + data.dealId(),
-                clock.instant(),
-                jsonMapper.valueToTree(data)
-        );
+        return new ApiRecord(SOURCE_NAME, data.title(), "https://www.cheapshark.com/redirect?dealID=" + data.dealId(),
+                clock.instant(), jsonMapper.valueToTree(data));
     }
 }

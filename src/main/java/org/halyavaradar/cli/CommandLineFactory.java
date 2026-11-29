@@ -25,28 +25,19 @@ public class CommandLineFactory {
     public CommandLine create() {
         CommandLine commandLine = new CommandLine(new RadarCommand());
 
-        commandLine.addSubcommand(
-                "fetch",
-                new FetchCommand(aggregator, sourceRegistry, storageServiceFactory)
-        );
-        commandLine.addSubcommand(
-                "read",
-                new ReadCommand(storageServiceFactory, jsonMapper)
-        );
+        commandLine.addSubcommand("fetch", new FetchCommand(aggregator, sourceRegistry, storageServiceFactory));
+        commandLine.addSubcommand("read", new ReadCommand(storageServiceFactory, jsonMapper));
 
         commandLine.setCaseInsensitiveEnumValuesAllowed(true);
         commandLine.setParameterExceptionHandler((exception, arguments) -> {
             CommandLine failedCommand = exception.getCommandLine();
-            log.warn("Ошибка аргументов команды {}: {}",
-                    failedCommand.getCommandName(), exception.getMessage());
-            failedCommand.getErr().println("Ошибка аргументов: " + exception.getMessage());
+            log.warn("Ошибка аргументов команды {}: {}", failedCommand.getCommandName(), exception.getMessage());
             failedCommand.usage(failedCommand.getErr());
             return CommandLine.ExitCode.USAGE;
         });
         commandLine.setExecutionExceptionHandler((exception, failedCommand, parseResult) -> {
             log.error("Ошибка выполнения команды {}: {}",
                     failedCommand.getCommandName(), exception.getMessage(), exception);
-            failedCommand.getErr().println("Ошибка выполнения: " + exception.getMessage());
             return CommandLine.ExitCode.SOFTWARE;
         });
 

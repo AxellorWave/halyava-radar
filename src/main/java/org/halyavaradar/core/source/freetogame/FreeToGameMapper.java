@@ -32,13 +32,9 @@ public class FreeToGameMapper {
         FreeToGameRequirements requirements = null;
         JsonNode requirementsNode = node.get("minimum_system_requirements");
         if (requirementsNode != null && !requirementsNode.isNull()) {
-            requirements = new FreeToGameRequirements(
-                    requirementsNode.path("os").asString(null),
-                    requirementsNode.path("processor").asString(null),
-                    requirementsNode.path("memory").asString(null),
-                    requirementsNode.path("graphics").asString(null),
-                    requirementsNode.path("storage").asString(null)
-            );
+            requirements = new FreeToGameRequirements(requirementsNode.path("os").asString(null),
+                    requirementsNode.path("processor").asString(null), requirementsNode.path("memory").asString(null),
+                    requirementsNode.path("graphics").asString(null), requirementsNode.path("storage").asString(null));
         }
         List<String> screenshotUrls = new ArrayList<>();
         JsonNode screenshotsNode = node.get("screenshots");
@@ -50,23 +46,12 @@ public class FreeToGameMapper {
                 }
             }
         }
-        return new FreeToGameData(
-                node.get("id").asInt(),
-                node.get("title").asString(),
-                node.path("thumbnail").asString(null),
-                node.path("status").asString(null),
-                node.path("short_description").asString(null),
-                node.path("description").asString(null),
-                node.path("game_url").asString(null),
-                node.path("genre").asString(null),
-                node.path("platform").asString(null),
-                node.path("publisher").asString(null),
-                node.path("developer").asString(null),
-                releaseDate,
-                node.path("freetogame_profile_url").asString(null),
-                OfferType.FREE_TO_PLAY,
-                requirements,
-                List.copyOf(screenshotUrls)
-        );
+        return new FreeToGameData(node.get("id").asInt(), node.get("title").asString(),
+                node.path("thumbnail").asString(null), node.path("status").asString(null),
+                node.path("short_description").asString(null), node.path("description").asString(null),
+                node.path("game_url").asString(null), node.path("genre").asString(null),
+                node.path("platform").asString(null), node.path("publisher").asString(null),
+                node.path("developer").asString(null), releaseDate, node.path("freetogame_profile_url").asString(null),
+                OfferType.FREE_TO_PLAY, requirements, List.copyOf(screenshotUrls));
     }
 }

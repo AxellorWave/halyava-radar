@@ -41,17 +41,17 @@ public class JsonFileStorage implements FileStorage {
             return new ArrayList<>();
         }
         String json = Files.readString(filePath, StandardCharsets.UTF_8);
-        return jsonMapper.readValue(json, new TypeReference<>() {
-        });
+        return jsonMapper.readValue(json, new TypeReference<>() {});
     }
 
     @Override
     public void append(List<ApiRecord> records) throws IOException {
         log.debug("Дозапись JSON: файл={}, новых записей={}", filePath, records.size());
         List<ApiRecord> oldRecords = new ArrayList<>(load());
+        if (records.isEmpty() && Files.exists(filePath)) {
+            return;
+        }
         oldRecords.addAll(records);
         save(oldRecords);
     }
 }
-
-

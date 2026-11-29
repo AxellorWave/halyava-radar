@@ -18,24 +18,13 @@ public class KursRublyaMapper {
         JsonNode node = jsonMapper.readTree(json);
         List<KursRublyaPoint> points = new ArrayList<>();
         for (JsonNode point : node.get("points")) {
-            points.add(new KursRublyaPoint(
-                    LocalDate.parse(point.get("dateIso").asString()),
-                    point.get("ratePerUnit").asDecimal()
-            ));
+            points.add(new KursRublyaPoint(LocalDate.parse(point.get("dateIso").asString()),
+                    point.get("ratePerUnit").asDecimal()));
         }
-        return new KursRublyaData(
-                node.path("apiVersion").asString(null),
-                node.get("code").asString(),
-                "RUB",
-                readDate(node, "from"),
-                readDate(node, "to"),
-                node.get("count").asInt(),
-                List.copyOf(points),
-                node.path("sourceUrl").asString(null),
-                node.path("attribution").asString(null),
-                node.path("license").asString(null),
-                node.path("siteUrl").asString(null)
-        );
+        return new KursRublyaData(node.path("apiVersion").asString(null), node.get("code").asString(), "RUB",
+                readDate(node, "from"), readDate(node, "to"), node.get("count").asInt(), List.copyOf(points),
+                node.path("sourceUrl").asString(null), node.path("attribution").asString(null),
+                node.path("license").asString(null), node.path("siteUrl").asString(null));
     }
 
     private LocalDate readDate(JsonNode node, String field) {

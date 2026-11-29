@@ -26,14 +26,8 @@ public class FreeToGameSource implements ApiSource {
     private final int maxGames;
     private final Clock clock;
 
-    public FreeToGameSource(
-            ApiHttpClient httpClient,
-            FreeToGameMapper mapper,
-            JsonMapper jsonMapper,
-            URI gamesUri,
-            int maxGames,
-            Clock clock
-    ) {
+    public FreeToGameSource(ApiHttpClient httpClient, FreeToGameMapper mapper, JsonMapper jsonMapper,
+                            URI gamesUri, int maxGames, Clock clock) {
         if (maxGames <= 0) {
             throw new IllegalArgumentException("Game limit must be positive");
         }
@@ -63,8 +57,7 @@ public class FreeToGameSource implements ApiSource {
             FreeToGameData data = fetchGame(gameId);
             records.add(toRecord(data));
         }
-        log.info("Получение данных FreeToGame завершено: доступно={}, выбрано={}, получено={}",
-                gameIds.size(), Math.min(gameIds.size(), maxGames), records.size());
+        log.info("Получение данных FreeToGame завершено: доступно={}, получено={}", gameIds.size(), records.size());
         return records;
     }
 
@@ -75,12 +68,7 @@ public class FreeToGameSource implements ApiSource {
     }
 
     private ApiRecord toRecord(FreeToGameData data) {
-        return new ApiRecord(
-                SOURCE_NAME,
-                data.title(),
-                data.profileUrl(),
-                clock.instant(),
-                jsonMapper.valueToTree(data)
-        );
+        return new ApiRecord(SOURCE_NAME, data.title(), data.profileUrl(), clock.instant(),
+                jsonMapper.valueToTree(data));
     }
 }

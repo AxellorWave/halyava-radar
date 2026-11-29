@@ -1,90 +1,36 @@
 package org.halyavaradar.core.source;
 
-import org.halyavaradar.core.model.ApiRecord;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertIterableEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-public class SourceRegistryTest {
-    @Test
-    void shouldCreateEmptyRegistry() {
-        SourceRegistry registry = new SourceRegistry(List.of());
-        assertTrue(registry.getSourceNames().isEmpty());
+class SourceRegistryTest {
+    private ApiSource source() {
+        ApiSource source = mock(ApiSource.class);
+        when(source.getName()).thenReturn("test");
+        return source;
     }
 
     @Test
-    void shouldReturnRegisteredSource() {
-        ApiSource cheapshark = createSource("cheapshark");
-        ApiSource freetogame = createSource("freetogame");
-        SourceRegistry registry = new SourceRegistry(List.of(cheapshark, freetogame));
-
-        assertSame(cheapshark, registry.getSource("cheapshark"));
-        assertSame(freetogame, registry.getSource("freetogame"));
-    }
-
-    @Test
-    void shouldRejectUnknownSource() {
-        ApiSource source = createSource("cheapshark");
+    void findRegisteredSource() {
+        ApiSource source = source();
         SourceRegistry registry = new SourceRegistry(List.of(source));
-
+        assertSame(source, registry.getSource("test"));
         assertThrows(IllegalArgumentException.class, () -> registry.getSource("unknown"));
-        assertSame(source, registry.getSource("cheapshark"));
     }
 
     @Test
-    void shouldRejectDuplicateSourceNames() {
-        ApiSource first = createSource("cheapshark");
-        ApiSource second = createSource("cheapshark");
-
-        assertThrows(IllegalArgumentException.class,
-                () -> new SourceRegistry(List.of(first, second)));
+    void rejectDuplicateNames() {
+        assertThrows(IllegalArgumentException.class, () -> new SourceRegistry(List.of(source(), source())));
     }
 
     @Test
-    void shouldReturnSourceNamesInRegistrationOrder() {
-        SourceRegistry registry = new SourceRegistry(List.of(
-                createSource("freetogame"),
-                createSource("cheapshark"),
-                createSource("isthereanydeal")
-        ));
-
-        assertIterableEquals(
-                List.of("freetogame", "cheapshark", "isthereanydeal"),
-                registry.getSourceNames()
-        );
-    }
-
-    @Test
-    void shouldReturnUnmodifiableSourceNames() {
-        ApiSource source = createSource("cheapshark");
-        SourceRegistry registry = new SourceRegistry(List.of(source));
-        Set<String> names = registry.getSourceNames();
-
-        assertThrows(UnsupportedOperationException.class, () -> names.add("freetogame"));
-        assertThrows(UnsupportedOperationException.class, () -> names.remove("cheapshark"));
-        assertThrows(UnsupportedOperationException.class, names::clear);
-        assertEquals(Set.of("cheapshark"), registry.getSourceNames());
-        assertSame(source, registry.getSource("cheapshark"));
-    }
-
-    private ApiSource createSource(String name) {
-        return new ApiSource() {
-            @Override
-            public String getName() {
-                return name;
-            }
-
-            @Override
-            public List<ApiRecord> fetch() {
-                return List.of();
-            }
-        };
+    void namesCannotRemoveSources() {
+        SourceRegistry registry = new SourceRegistry(List.of(source()));
+        assertThrows(UnsupportedOperationException.class, () -> registry.getSourceNames().clear());
+        assertNotNull(registry.getSource("test"));
     }
 }

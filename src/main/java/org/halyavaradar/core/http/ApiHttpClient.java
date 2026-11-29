@@ -42,7 +42,5 @@ public class ApiHttpClient {
             log.debug("HTTP GET прерван: сервер={}", uri.getHost(), e);
             throw new ApiRequestException("HTTP request interrupted", e);
         }
-
     }
 }
-

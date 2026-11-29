@@ -22,13 +22,8 @@ public class KursRublyaSource implements ApiSource {
     private final URI seriesUri;
     private final Clock clock;
 
-    public KursRublyaSource(
-            ApiHttpClient httpClient,
-            KursRublyaMapper mapper,
-            JsonMapper jsonMapper,
-            URI seriesUri,
-            Clock clock
-    ) {
+    public KursRublyaSource(ApiHttpClient httpClient, KursRublyaMapper mapper, JsonMapper jsonMapper,
+                            URI seriesUri, Clock clock) {
         this.httpClient = httpClient;
         this.mapper = mapper;
         this.jsonMapper = jsonMapper;
@@ -49,13 +44,8 @@ public class KursRublyaSource implements ApiSource {
             log.info("Получение данных KursRublya завершено: валюта={}, точек=0, записей=0", data.currencyCode());
             return List.of();
         }
-        ApiRecord record = new ApiRecord(
-                SOURCE_NAME,
-                "Курс " + data.currencyCode() + "/" + data.quoteCurrency(),
-                data.siteUrl(),
-                clock.instant(),
-                jsonMapper.valueToTree(data)
-        );
+        ApiRecord record = new ApiRecord(SOURCE_NAME, "Курс " + data.currencyCode() + "/" + data.quoteCurrency(),
+                data.siteUrl(), clock.instant(), jsonMapper.valueToTree(data));
         log.info("Получение данных KursRublya завершено: валюта={}, точек={}, записей=1",
                 data.currencyCode(), data.points().size());
         return List.of(record);

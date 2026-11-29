@@ -79,24 +79,11 @@ public class CheapSharkMapper {
             }
         }
 
-        return new CheapSharkData(
-                dealId,
-                nameNode.asString(),
-                salePrice,
-                retailPrice,
-                "USD",
-                offerType,
-                gameId,
-                storeId,
-                storeName,
-                thumbnailUrl,
-                steamAppId,
-                steamRatingText,
+        return new CheapSharkData(dealId, nameNode.asString(), salePrice, retailPrice, "USD", offerType, gameId,
+                storeId, storeName, thumbnailUrl, steamAppId, steamRatingText,
                 steamRatingPercent == null ? null : Integer.parseInt(steamRatingPercent),
                 steamReviewCount == null ? null : Integer.parseInt(steamReviewCount),
                 metacriticScore == null ? null : Integer.parseInt(metacriticScore),
-                releaseDate,
-                publisher
-        );
+                releaseDate, publisher);
     }
 }

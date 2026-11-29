@@ -58,7 +58,8 @@ public class CsvFileStorage implements FileStorage {
             throw new IOException("Некорректный заголовок в CSV: " + filePath);
         }
 
-        try (CSVWriter writer = new CSVWriter(Files.newBufferedWriter(filePath, StandardCharsets.UTF_8, StandardOpenOption.APPEND))) {
+        try (CSVWriter writer = new CSVWriter(Files.newBufferedWriter(filePath, StandardCharsets.UTF_8,
+                StandardOpenOption.APPEND))) {
             for (ApiRecord record : records) {
                 writer.writeNext(toRow(record));
             }
@@ -101,18 +102,12 @@ public class CsvFileStorage implements FileStorage {
 
     private CSVReader createReader() throws IOException {
         return new CSVReaderBuilder(Files.newBufferedReader(filePath, StandardCharsets.UTF_8))
-                .withCSVParser(new RFC4180ParserBuilder().build())
-                .build();
+                .withCSVParser(new RFC4180ParserBuilder().build()).build();
     }
 
     private String[] toRow(ApiRecord record) {
-        return new String[]{
-                record.source(),
-                record.title(),
-                record.url(),
-                record.fetchedAt().toString(),
-                jsonMapper.writeValueAsString(record.data())
-        };
+        return new String[]{record.source(), record.title(), record.url(), record.fetchedAt().toString(),
+                jsonMapper.writeValueAsString(record.data())};
     }
 
     private ApiRecord fromRaw(String[] row) {

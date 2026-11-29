@@ -24,8 +24,6 @@ public class SourceRegistry {
     }
 
     public Set<String> getSourceNames() {
-        return Collections.unmodifiableSet(new LinkedHashSet<>(sources.keySet()));
+        return Collections.unmodifiableSet(sources.keySet());
     }
-
-
 }

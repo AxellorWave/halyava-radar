@@ -17,19 +17,19 @@ public class StorageService {
     }
 
     public void write(List<ApiRecord> records, WriteMode mode) throws IOException {
-        log.info("Запись файла: хранилище={}, режим={}, записей={}",
+        log.debug("Запись файла: хранилище={}, режим={}, записей={}",
                 storage.getClass().getSimpleName(), mode, records.size());
         switch (mode) {
             case OVERWRITE -> storage.save(records);
             case APPEND -> storage.append(records);
         }
-        log.info("Запись файла завершена: записей={}", records.size());
+        log.debug("Запись файла завершена: записей={}", records.size());
     }
 
     public List<ApiRecord> read() throws IOException {
-        log.info("Чтение файла: хранилище={}", storage.getClass().getSimpleName());
+        log.debug("Чтение файла: хранилище={}", storage.getClass().getSimpleName());
         List<ApiRecord> records = storage.load();
-        log.info("Чтение файла завершено: записей={}", records.size());
+        log.debug("Чтение файла завершено: записей={}", records.size());
         return records;
     }
 }
