@@ -5,6 +5,9 @@ import org.halyavaradar.cli.CommandLineFactory;
 import org.halyavaradar.config.ApplicationFactory;
 import org.halyavaradar.core.service.ApiAggregator;
 import org.halyavaradar.core.source.SourceRegistry;
+import picocli.CommandLine;
+
+import java.io.UncheckedIOException;
 
 @Slf4j
 public class Main {
@@ -14,7 +17,7 @@ public class Main {
             ApiAggregator aggregator = factory.createAggregator(registry);
             new CommandLineFactory(aggregator, registry, factory,
                     factory.getJsonMapper()).create().execute(args);
-        } catch (IllegalArgumentException | IllegalStateException | SecurityException e) {
+        } catch (IllegalArgumentException | UncheckedIOException | CommandLine.InitializationException e) {
             log.error("Не удалось запустить или завершить приложение", e);
         }
     }

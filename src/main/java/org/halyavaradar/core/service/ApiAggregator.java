@@ -31,7 +31,7 @@ public class ApiAggregator {
                 records.addAll(source.fetch());
                 successfulSourceCount++;
             } catch (ApiRequestException | JacksonException | IllegalArgumentException
-                     | NullPointerException | DateTimeException | ArithmeticException e) {
+                     | NullPointerException | DateTimeException e) {
                 if (Thread.currentThread().isInterrupted()) {
                     throw e;
                 }
