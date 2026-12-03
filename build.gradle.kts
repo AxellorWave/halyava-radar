@@ -1,6 +1,7 @@
 plugins {
     id("java")
     application
+    id("org.springframework.boot") version "4.2.0"
 }
 
 group = "org.halyavaradar"
@@ -21,17 +22,16 @@ repositories {
 }
 
 dependencies {
+    implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("info.picocli:picocli:4.7.7")
     implementation("com.opencsv:opencsv:5.12.0")
     compileOnly("org.projectlombok:lombok:1.18.48")
     annotationProcessor("org.projectlombok:lombok:1.18.48")
-    implementation("org.slf4j:slf4j-api:2.0.20")
-    implementation("tools.jackson.core:jackson-databind:3.3.0")
-    runtimeOnly("ch.qos.logback:logback-classic:1.6.6")
-    testImplementation(platform("org.junit:junit-bom:6.0.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
+    implementation("tools.jackson.core:jackson-databind")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    testImplementation("org.mockito:mockito-core:5.24.0")
 }
 
 tasks.withType<JavaCompile>().configureEach {
