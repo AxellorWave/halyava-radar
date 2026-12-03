@@ -2,6 +2,7 @@ package org.halyavaradar.config;
 
 import org.halyavaradar.core.http.ApiHttpClient;
 import org.halyavaradar.core.service.ApiAggregator;
+import org.halyavaradar.core.service.StorageServiceFactory;
 import org.halyavaradar.core.source.SourceRegistry;
 import org.halyavaradar.core.source.cheapshark.CheapSharkMapper;
 import org.halyavaradar.core.source.cheapshark.CheapSharkSource;
@@ -61,5 +62,10 @@ public class ApplicationConfig {
     @Bean
     public ApiAggregator apiAggregator(SourceRegistry sourceRegistry) {
         return new ApiAggregator(sourceRegistry);
+    }
+
+    @Bean
+    public StorageServiceFactory storageServiceFactory(JsonMapper jsonMapper) {
+        return new StorageServiceFactory(jsonMapper);
     }
 }
