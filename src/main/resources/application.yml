@@ -1,0 +1,26 @@
+polling:
+  max-concurrent-tasks: 3
+  interval-seconds: 10
+  format: json
+  mode: overwrite
+  file-path: data/records.json
+  sources:
+    cheapshark:
+      - storeID: "7"
+        upperPrice: "10"
+        pageSize: "2"
+        onSale: "1"
+      - upperPrice: "0"
+        pageSize: "2"
+    freetogame:
+      - platform: pc
+        category: shooter
+        "[sort-by]": release-date
+      - platform: browser
+        category: mmorpg
+        "[sort-by]": popularity
+    kursrublya:
+      - currency: USD
+        limit: "3"
+      - currency: EUR
+        limit: "3"
