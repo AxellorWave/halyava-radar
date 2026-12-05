@@ -10,6 +10,7 @@ import org.halyavaradar.core.source.freetogame.FreeToGameMapper;
 import org.halyavaradar.core.source.freetogame.FreeToGameSource;
 import org.halyavaradar.core.source.kursrublya.KursRublyaMapper;
 import org.halyavaradar.core.source.kursrublya.KursRublyaSource;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;
@@ -21,6 +22,7 @@ import java.time.Duration;
 import java.util.List;
 
 @Configuration
+@EnableConfigurationProperties(PollingProperties.class)
 public class ApplicationConfig {
     @Bean
     public JsonMapper jsonMapper() {
