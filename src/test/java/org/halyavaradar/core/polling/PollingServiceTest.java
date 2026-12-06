@@ -102,6 +102,8 @@ class PollingServiceTest {
                 new PollingRequest(List.of("weather"), null, null, null, null, null, null),
                 new PollingRequest(List.of(), null, null, null, null, null, null),
                 new PollingRequest(null, null, null, null, null, null, Map.of("rates", List.of())),
+                new PollingRequest(null, null, null, null, null, null,
+                        Map.of("rates", Collections.singletonList(null))),
                 new PollingRequest(List.of("games"), null, null, null, null, null,
                         Map.of("rates", List.of(Map.of("currency", "EUR")))),
                 new PollingRequest(null, 0, null, null, null, null, null),
