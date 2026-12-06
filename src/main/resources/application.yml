@@ -3,7 +3,7 @@ polling:
   interval-seconds: 10
   format: json
   mode: overwrite
-  file-path: data/records.json
+  file-path: data/records
   sources:
     cheapshark:
       - storeID: "7"
