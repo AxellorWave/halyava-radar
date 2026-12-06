@@ -1,6 +1,7 @@
 package org.halyavaradar.config;
 
 import org.halyavaradar.core.http.ApiHttpClient;
+import org.halyavaradar.core.polling.PollingScheduler;
 import org.halyavaradar.core.service.StorageServiceFactory;
 import org.halyavaradar.core.source.SourceRegistry;
 import org.halyavaradar.core.source.cheapshark.CheapSharkMapper;
@@ -18,6 +19,7 @@ import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 @Configuration
 @EnableConfigurationProperties(PollingProperties.class)
@@ -52,6 +54,17 @@ public class ApplicationConfig {
                 jsonMapper, clock);
 
         return new SourceRegistry(List.of(cheapSharkSource, freeToGameSource, kursRublyaSource));
+    }
+
+    @Bean
+    public ScheduledThreadPoolExecutor pollingPool(PollingProperties properties) {
+        return new ScheduledThreadPoolExecutor(properties.maxConcurrentTasks(),
+                Thread.ofPlatform().name("polling-", 1).factory());
+    }
+
+    @Bean
+    public PollingScheduler pollingScheduler(ScheduledThreadPoolExecutor pollingPool, Clock clock) {
+        return new PollingScheduler(pollingPool, clock);
     }
 
     @Bean
