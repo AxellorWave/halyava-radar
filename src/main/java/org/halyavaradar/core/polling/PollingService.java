@@ -138,6 +138,9 @@ public class PollingService {
                 throw new InvalidPollingRequestException("Source " + api + " has no parameter sets");
             }
             for (Map<String, String> params : paramSets) {
+                if (params == null) {
+                    throw new InvalidPollingRequestException("Source " + api + " has empty parameter set");
+                }
                 tasks.add(new PollingTask(api, params));
             }
         }
