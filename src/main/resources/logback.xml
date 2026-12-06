@@ -34,7 +34,7 @@
             <maxHistory>7</maxHistory>
         </rollingPolicy>
         <encoder>
-            <pattern>%d{HH:mm:ss.SSS} [%thread] %msg%n%ex{0}</pattern>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %msg%n%nopex</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>
