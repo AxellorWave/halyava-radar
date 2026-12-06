@@ -2,6 +2,7 @@ package org.halyavaradar.core.source.cheapshark;
 
 import lombok.extern.slf4j.Slf4j;
 import org.halyavaradar.core.http.ApiHttpClient;
+import org.halyavaradar.core.http.QueryUri;
 import org.halyavaradar.core.model.ApiRecord;
 import org.halyavaradar.core.source.ApiSource;
 import tools.jackson.databind.json.JsonMapper;
@@ -14,21 +15,18 @@ import java.util.*;
 public class CheapSharkSource implements ApiSource {
     private static final String SOURCE_NAME = "cheapshark";
     private static final Map<String, String> REQUEST_HEADERS = Map.of("User-Agent", "HalyavaRadar/1.0");
+    private static final String STORES_URL = "https://www.cheapshark.com/api/1.0/stores";
+    private static final String DEALS_URL = "https://www.cheapshark.com/api/1.0/deals";
 
     private final ApiHttpClient httpClient;
     private final CheapSharkMapper mapper;
     private final JsonMapper jsonMapper;
-    private final URI discountsUri;
-    private final URI freeDealsUri;
     private final Clock clock;
 
-    public CheapSharkSource(ApiHttpClient httpClient, CheapSharkMapper mapper, JsonMapper jsonMapper,
-                            URI discountsUri, URI freeDealsUri, Clock clock) {
+    public CheapSharkSource(ApiHttpClient httpClient, CheapSharkMapper mapper, JsonMapper jsonMapper, Clock clock) {
         this.httpClient = httpClient;
         this.mapper = mapper;
         this.jsonMapper = jsonMapper;
-        this.discountsUri = discountsUri;
-        this.freeDealsUri = freeDealsUri;
         this.clock = clock;
     }
 
@@ -38,10 +36,10 @@ public class CheapSharkSource implements ApiSource {
     }
 
     @Override
-    public List<ApiRecord> fetch() {
-        log.info("Получение данных CheapShark");
+    public List<ApiRecord> fetch(Map<String, String> params) {
+        log.info("Получение данных CheapShark: параметры={}", params);
         Map<String, String> storeNames = fetchStoreNames();
-        Set<String> dealIds = fetchDealIds();
+        List<String> dealIds = fetchDealIds(params);
         List<ApiRecord> records = new ArrayList<>();
         for (String dealId : dealIds) {
             CheapSharkData data = fetchDeal(dealId, storeNames);
@@ -49,27 +47,24 @@ public class CheapSharkSource implements ApiSource {
                 records.add(toRecord(data));
             }
         }
-        log.info("Получение данных CheapShark завершено: уникальных предложений={}, получено={}, пропущено={}",
+        log.info("Получение данных CheapShark завершено: предложений={}, получено={}, пропущено={}",
                 dealIds.size(), records.size(), dealIds.size() - records.size());
         return records;
     }
 
     private Map<String, String> fetchStoreNames() {
-        URI uri = URI.create("https://www.cheapshark.com/api/1.0/stores");
+        URI uri = URI.create(STORES_URL);
         String json = httpClient.get(uri, REQUEST_HEADERS);
         return mapper.readStoreNames(json);
     }
 
-    private Set<String> fetchDealIds() {
-        String discountsJson = httpClient.get(discountsUri, REQUEST_HEADERS);
-        Set<String> dealIds = new LinkedHashSet<>(mapper.readDealIds(discountsJson));
-        String freeDealsJson = httpClient.get(freeDealsUri, REQUEST_HEADERS);
-        dealIds.addAll(mapper.readDealIds(freeDealsJson));
-        return dealIds;
+    private List<String> fetchDealIds(Map<String, String> params) {
+        String json = httpClient.get(QueryUri.create(DEALS_URL, params), REQUEST_HEADERS);
+        return mapper.readDealIds(json);
     }
 
     private CheapSharkData fetchDeal(String dealId, Map<String, String> storeNames) {
-        URI uri = URI.create("https://www.cheapshark.com/api/1.0/deals?id=" + dealId);
+        URI uri = URI.create(DEALS_URL + "?id=" + dealId);
         String json = httpClient.get(uri, REQUEST_HEADERS);
         return mapper.toData(dealId, json, storeNames);
     }
