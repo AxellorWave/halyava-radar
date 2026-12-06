@@ -2,6 +2,7 @@ package org.halyavaradar.config;
 
 import org.halyavaradar.core.http.ApiHttpClient;
 import org.halyavaradar.core.polling.PollingScheduler;
+import org.halyavaradar.core.polling.PollingService;
 import org.halyavaradar.core.service.StorageServiceFactory;
 import org.halyavaradar.core.source.SourceRegistry;
 import org.halyavaradar.core.source.cheapshark.CheapSharkMapper;
@@ -70,5 +71,12 @@ public class ApplicationConfig {
     @Bean
     public StorageServiceFactory storageServiceFactory(JsonMapper jsonMapper) {
         return new StorageServiceFactory(jsonMapper);
+    }
+
+    @Bean(destroyMethod = "stop")
+    public PollingService pollingService(PollingProperties pollingProperties, SourceRegistry sourceRegistry,
+                                         StorageServiceFactory storageServiceFactory,
+                                         PollingScheduler pollingScheduler, Clock clock) {
+        return new PollingService(pollingProperties, sourceRegistry, storageServiceFactory, pollingScheduler, clock);
     }
 }
