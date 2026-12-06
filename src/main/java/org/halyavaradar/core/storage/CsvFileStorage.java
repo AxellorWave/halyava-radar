@@ -42,7 +42,7 @@ public class CsvFileStorage implements FileStorage {
                 writer.writeNext(toRow(record));
             }
             if (writer.checkError()) {
-                throw new IOException("Не удалось записать CSV-файл: " + filePath, writer.getException());
+                throw new IOException("Failed to write CSV file: " + filePath, writer.getException());
             }
         }
     }
@@ -55,7 +55,7 @@ public class CsvFileStorage implements FileStorage {
             return;
         }
         if (!checkFirstRow()) {
-            throw new IOException("Некорректный заголовок в CSV: " + filePath);
+            throw new IOException("Invalid CSV header: " + filePath);
         }
 
         try (CSVWriter writer = new CSVWriter(Files.newBufferedWriter(filePath, StandardCharsets.UTF_8,
@@ -64,7 +64,7 @@ public class CsvFileStorage implements FileStorage {
                 writer.writeNext(toRow(record));
             }
             if (writer.checkError()) {
-                throw new IOException("Не удалось записать CSV-файл: " + filePath, writer.getException());
+                throw new IOException("Failed to write CSV file: " + filePath, writer.getException());
             }
         }
     }
@@ -73,7 +73,7 @@ public class CsvFileStorage implements FileStorage {
         try (CSVReader reader = createReader()) {
             return Arrays.equals(reader.readNext(), HEADER);
         } catch (CsvValidationException e) {
-            throw new IOException("Не удалось прочитать заголовок CSV: " + filePath, e);
+            throw new IOException("Failed to read CSV header: " + filePath, e);
         }
     }
 
@@ -88,14 +88,14 @@ public class CsvFileStorage implements FileStorage {
         try (CSVReader reader = createReader()) {
             String[] header = reader.readNext();
             if (!Arrays.equals(header, HEADER)) {
-                throw new IOException("Некорректный заголовок в CSV: " + filePath);
+                throw new IOException("Invalid CSV header: " + filePath);
             }
             String[] row;
             while ((row = reader.readNext()) != null) {
                 records.add(fromRaw(row));
             }
         } catch (CsvValidationException e) {
-            throw new IOException("Не удалось прочитать CSV-файл: " + filePath, e);
+            throw new IOException("Failed to read CSV file: " + filePath, e);
         }
         return records;
     }
@@ -112,7 +112,7 @@ public class CsvFileStorage implements FileStorage {
 
     private ApiRecord fromRaw(String[] row) {
         if (row.length != 5) {
-            throw new IllegalArgumentException("Ожидалось 5 колонок, получено: " + row.length);
+            throw new IllegalArgumentException("Expected 5 columns, got: " + row.length);
         }
         return new ApiRecord(row[0], row[1], row[2], Instant.parse(row[3]), jsonMapper.readTree(row[4]));
     }
