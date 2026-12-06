@@ -18,6 +18,7 @@ import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 @Configuration
 @EnableConfigurationProperties(PollingProperties.class)
@@ -52,6 +53,12 @@ public class ApplicationConfig {
                 jsonMapper, clock);
 
         return new SourceRegistry(List.of(cheapSharkSource, freeToGameSource, kursRublyaSource));
+    }
+
+    @Bean
+    public ScheduledThreadPoolExecutor pollingPool(PollingProperties properties) {
+        return new ScheduledThreadPoolExecutor(properties.maxConcurrentTasks(),
+                Thread.ofPlatform().name("polling-", 1).factory());
     }
 
     @Bean
