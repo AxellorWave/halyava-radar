@@ -6,7 +6,9 @@ import org.halyavaradar.core.model.ApiRecord;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
@@ -47,19 +49,36 @@ class CheapSharkSourceTest {
         verify(http).get(eq(URI.create(expected)), anyMap());
     }
 
-    @Test
-    void fetchDiscountDeal() {
+    @ParameterizedTest
+    @CsvSource({"1.99, 10.00, DISCOUNT", "0, 10.00, GIVEAWAY", "0, 0, FREE_TO_PLAY"})
+    void fetchDealWithOfferType(String salePrice, String retailPrice, String type) {
         when(http.get(eq(stores), anyMap())).thenReturn("[]");
         when(http.get(eq(deals), anyMap())).thenReturn("[{\"dealID\":\"1\"}]");
         when(http.get(eq(detail), anyMap())).thenReturn("""
-                {"gameInfo":{"name":"Game","salePrice":"1.99","retailPrice":"10.00"}}
-                """);
+                {"gameInfo":{"name":"Game","salePrice":"%s","retailPrice":"%s"}}
+                """.formatted(salePrice, retailPrice));
 
         List<ApiRecord> records = source.fetch(Map.of("upperPrice", "0"));
 
         assertEquals(1, records.size());
         assertEquals("Game", records.getFirst().title());
-        assertEquals("DISCOUNT", records.getFirst().data().get("type").asString());
+        assertEquals(type, records.getFirst().data().get("type").asString());
+    }
+
+    @Test
+    void fillStoreAndReleaseDate() {
+        when(http.get(eq(stores), anyMap())).thenReturn("[{\"storeID\":\"7\",\"storeName\":\"GOG\"}]");
+        when(http.get(eq(deals), anyMap())).thenReturn("[{\"dealID\":\"1\"}]");
+        when(http.get(eq(detail), anyMap())).thenReturn("""
+                {"gameInfo":{"name":"Game","salePrice":"0","retailPrice":"5","storeID":"7",
+                 "releaseDate":1700000000,"publisher":"N/A"}}
+                """);
+
+        JsonNode data = source.fetch(Map.of("upperPrice", "0")).getFirst().data();
+
+        assertEquals("GOG", data.get("storeName").asString());
+        assertEquals("2023-11-14T22:13:20Z", data.get("releaseDate").asString());
+        assertTrue(data.get("publisher").isNull());
     }
 
     @Test
