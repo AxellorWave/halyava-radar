@@ -5,7 +5,9 @@ import org.halyavaradar.core.model.ApiRecord;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -14,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -94,6 +97,28 @@ class FileStorageTest {
 
         assertTrue(Files.exists(file));
         assertTrue(storage.load().isEmpty());
+    }
+
+    @ParameterizedTest
+    @EnumSource(StorageFormat.class)
+    void missingFileIsEmpty(StorageFormat format) throws Exception {
+        assertTrue(storage(format).load().isEmpty());
+    }
+
+    static Stream<Arguments> brokenCsv() {
+        return Stream.of(
+                Arguments.of("\"name\",\"price\"\n", IOException.class),
+                Arguments.of("\"source\",\"title\",\"url\",\"fetchedAt\",\"data\"\n\"test\",\"Game\"\n",
+                        IllegalArgumentException.class));
+    }
+
+    @ParameterizedTest
+    @MethodSource("brokenCsv")
+    void brokenCsvFailsOnLoad(String content, Class<? extends Exception> error) throws Exception {
+        Path file = dir.resolve("records.csv");
+        Files.writeString(file, content);
+
+        assertThrows(error, () -> new CsvFileStorage(file, mapper).load());
     }
 
     private FileStorage storage(StorageFormat format) {
