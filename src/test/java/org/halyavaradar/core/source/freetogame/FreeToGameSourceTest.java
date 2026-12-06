@@ -6,6 +6,7 @@ import org.halyavaradar.core.model.ApiRecord;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
@@ -47,5 +48,21 @@ class FreeToGameSourceTest {
         assertEquals(2, records.getFirst().data().get("gameId").asInt());
         assertEquals("FREE_TO_PLAY", records.getFirst().data().get("type").asString());
         verify(http, never()).get(eq(URI.create("https://www.freetogame.com/api/game?id=1")), anyMap());
+    }
+
+    @Test
+    void mapRequirementsAndScreenshots() {
+        when(http.get(eq(games), anyMap())).thenReturn("[{\"id\":2}]");
+        when(http.get(eq(URI.create("https://www.freetogame.com/api/game?id=2")), anyMap())).thenReturn("""
+                {"id":2,"title":"Game","minimum_system_requirements":{"os":"Windows 10","memory":"8 GB"},
+                 "screenshots":[{"image":"https://example.com/1.jpg"},{"image":""}]}
+                """);
+
+        JsonNode data = source.fetch(Map.of("category", "shooter")).getFirst().data();
+
+        assertEquals("Windows 10", data.get("minimumSystemRequirements").get("os").asString());
+        assertEquals("8 GB", data.get("minimumSystemRequirements").get("memory").asString());
+        assertEquals(1, data.get("screenshotUrls").size());
+        assertEquals("https://example.com/1.jpg", data.get("screenshotUrls").get(0).asString());
     }
 }
