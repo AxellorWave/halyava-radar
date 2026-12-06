@@ -1,6 +1,7 @@
 package org.halyavaradar.config;
 
 import org.halyavaradar.core.http.ApiHttpClient;
+import org.halyavaradar.core.polling.PollingScheduler;
 import org.halyavaradar.core.service.StorageServiceFactory;
 import org.halyavaradar.core.source.SourceRegistry;
 import org.halyavaradar.core.source.cheapshark.CheapSharkMapper;
@@ -59,6 +60,11 @@ public class ApplicationConfig {
     public ScheduledThreadPoolExecutor pollingPool(PollingProperties properties) {
         return new ScheduledThreadPoolExecutor(properties.maxConcurrentTasks(),
                 Thread.ofPlatform().name("polling-", 1).factory());
+    }
+
+    @Bean
+    public PollingScheduler pollingScheduler(ScheduledThreadPoolExecutor pollingPool, Clock clock) {
+        return new PollingScheduler(pollingPool, clock);
     }
 
     @Bean
