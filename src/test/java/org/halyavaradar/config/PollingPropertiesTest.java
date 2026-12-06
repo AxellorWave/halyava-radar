@@ -16,7 +16,7 @@ class PollingPropertiesTest {
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withUserConfiguration(ApplicationConfig.class)
             .withPropertyValues("polling.max-concurrent-tasks=2", "polling.interval-seconds=0", "polling.format=csv",
-                    "polling.mode=append", "polling.file-path=data/test.csv",
+                    "polling.mode=append", "polling.file-path=data/test",
                     "polling.sources.freetogame[0].[sort-by]=popularity",
                     "polling.sources.freetogame[1].[sort-by]=popularity");
 
