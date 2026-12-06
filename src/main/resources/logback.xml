@@ -26,7 +26,24 @@
         </encoder>
     </appender>
 
+    <appender name="POLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/polling.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>logs/polling.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>5MB</maxFileSize>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %msg%n%ex{0}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
     <logger name="org.halyavaradar" level="DEBUG"/>
+
+    <logger name="polling" level="INFO">
+        <appender-ref ref="POLLING_FILE"/>
+    </logger>
 
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
