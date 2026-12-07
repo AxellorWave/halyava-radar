@@ -49,7 +49,7 @@ class PollingServiceTest {
         Map<String, List<Map<String, String>>> sources = new LinkedHashMap<>();
         sources.put("games", List.of(Map.of("id", "1"), Map.of("id", "2")));
         sources.put("rates", List.of(Map.of("currency", "USD")));
-        PollingProperties properties = new PollingProperties(3, 10, StorageFormat.JSON, WriteMode.OVERWRITE,
+        PollingProperties properties = new PollingProperties(3, 10, 10, StorageFormat.JSON, WriteMode.OVERWRITE,
                 dir.resolve("records"), sources);
         service = new PollingService(properties, new SourceRegistry(List.of(games, rates)),
                 new StorageServiceFactory(JsonMapperFactory.create()), scheduler, Clock.systemUTC());
@@ -107,6 +107,7 @@ class PollingServiceTest {
                 new PollingRequest(List.of("games"), null, null, null, null, null,
                         Map.of("rates", List.of(Map.of("currency", "EUR")))),
                 new PollingRequest(null, 0, null, null, null, null, null),
+                new PollingRequest(null, 11, null, null, null, null, null),
                 new PollingRequest(null, null, -1, null, null, null, null),
                 new PollingRequest(null, null, null, null, null, "../records", null),
                 new PollingRequest(null, null, null, null, null, "records.txt", null),

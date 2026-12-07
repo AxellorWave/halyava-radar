@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class PollingPropertiesTest {
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withUserConfiguration(ApplicationConfig.class)
-            .withPropertyValues("polling.max-concurrent-tasks=2", "polling.interval-seconds=0", "polling.format=csv",
-                    "polling.mode=append", "polling.file-path=data/test",
+            .withPropertyValues("polling.max-concurrent-tasks=2", "polling.max-threads=10", "polling.interval-seconds=0",
+                    "polling.format=csv", "polling.mode=append", "polling.file-path=data/test",
                     "polling.sources.freetogame[0].[sort-by]=popularity",
                     "polling.sources.freetogame[1].[sort-by]=popularity");
 
@@ -32,7 +32,8 @@ class PollingPropertiesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"polling.max-concurrent-tasks=0", "polling.interval-seconds=-1", "polling.format=xml"})
+    @ValueSource(strings = {"polling.max-concurrent-tasks=0", "polling.max-threads=0", "polling.interval-seconds=-1",
+            "polling.format=xml"})
     void failsOnInvalidValue(String property) {
         runner.withPropertyValues(property).run(context -> assertNotNull(context.getStartupFailure()));
     }
