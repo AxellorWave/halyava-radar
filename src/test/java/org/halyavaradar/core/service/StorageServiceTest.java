@@ -22,7 +22,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -76,7 +75,7 @@ class StorageServiceTest {
         FileStorage storage = mock(FileStorage.class);
         List<ApiRecord> records = List.of(record("A"));
         doThrow(new IOException("Disk full")).doNothing().when(storage).save(records);
-        StorageService service = new StorageService(storage, WriteMode.OVERWRITE, new ReentrantReadWriteLock());
+        StorageService service = new StorageService(storage, WriteMode.OVERWRITE);
 
         assertThrows(IOException.class, () -> service.write(records));
         service.write(records);
@@ -96,7 +95,7 @@ class StorageServiceTest {
             return null;
         }).when(storage).save(any());
         when(storage.load()).thenReturn(List.of());
-        StorageService service = new StorageService(storage, WriteMode.OVERWRITE, new ReentrantReadWriteLock());
+        StorageService service = new StorageService(storage, WriteMode.OVERWRITE);
 
         try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
             Future<?> write = executor.submit(() -> {

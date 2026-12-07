@@ -8,12 +8,9 @@ import org.halyavaradar.core.storage.WriteMode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.file.Path;
-import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class StorageServiceFactory {
     private final JsonMapper jsonMapper;
-    private final ReadWriteLock lock = new ReentrantReadWriteLock();
 
     public StorageServiceFactory(JsonMapper jsonMapper) {
         this.jsonMapper = jsonMapper;
@@ -25,6 +22,6 @@ public class StorageServiceFactory {
             case CSV -> new CsvFileStorage(filePath, jsonMapper);
         };
 
-        return new StorageService(storage, mode, lock);
+        return new StorageService(storage, mode);
     }
 }
