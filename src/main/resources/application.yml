@@ -1,5 +1,6 @@
 polling:
   max-concurrent-tasks: 3
+  max-threads: 10
   interval-seconds: 10
   format: json
   mode: overwrite

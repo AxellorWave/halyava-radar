@@ -53,6 +53,9 @@ public class PollingService {
         if (n < 1) {
             throw new InvalidPollingRequestException("Parameter n must be at least 1");
         }
+        if (n > properties.maxThreads()) {
+            throw new InvalidPollingRequestException("Parameter n must not exceed " + properties.maxThreads());
+        }
         if (t < 0) {
             throw new InvalidPollingRequestException("Parameter t must not be negative");
         }

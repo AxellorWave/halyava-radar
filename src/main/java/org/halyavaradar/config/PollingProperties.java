@@ -14,7 +14,8 @@ import java.util.Map;
 
 @Validated
 @ConfigurationProperties("polling")
-public record PollingProperties(@NotNull @Min(1) Integer maxConcurrentTasks, @NotNull @Min(0) Integer intervalSeconds,
+public record PollingProperties(@NotNull @Min(1) Integer maxConcurrentTasks, @NotNull @Min(1) Integer maxThreads,
+                                @NotNull @Min(0) Integer intervalSeconds,
                                 @NotNull StorageFormat format, @NotNull WriteMode mode, @NotNull Path filePath,
                                 @NotEmpty Map<String, @NotEmpty List<Map<String, String>>> sources) {
 }
