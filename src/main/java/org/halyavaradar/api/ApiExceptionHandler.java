@@ -36,6 +36,6 @@ public class ApiExceptionHandler {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse readError(IOException e) {
         log.error("Не удалось прочитать файл с данными", e);
-        return new ErrorResponse("Не удалось прочитать данные", e.getMessage());
+        return new ErrorResponse("Не удалось прочитать данные", "error");
     }
 }
