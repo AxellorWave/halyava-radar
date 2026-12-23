@@ -116,6 +116,8 @@ polling:
 
 Сервер слушает порт `8080`. Все ответы — JSON.
 
+Готовые запросы для IntelliJ — в [`requests.http`](requests.http).
+
 | Метод и путь | Назначение |
 |---|---|
 | `POST /polling/start` | Запуск опроса |
