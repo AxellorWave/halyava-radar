@@ -235,7 +235,7 @@ curl -X POST localhost:8080/polling/start -H "Content-Type: application/json" -d
 ## Логи
 
 - `logs/polling.log` — по две строки на каждый опрос: `[START]` перед запросом и `[END]` после него. Время с миллисекундами, поток, API, параметры, результат.
-- `logs/halyava-radar.log` — общий лог приложения уровня INFO и выше, со стеками ошибок.
+- `logs/halyava-radar.log` — общий лог приложения уровня INFO и выше, с именем потока и стеками ошибок.
 
 ```text
 02:16:25.238 [polling-1] [START] cheapshark storeID=7 upperPrice=10 pageSize=2 onSale=1
