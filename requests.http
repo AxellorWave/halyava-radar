@@ -1,0 +1,186 @@
+### Статус до запуска
+GET http://localhost:8080/polling/status
+
+### Запуск с настройками из application.yml
+POST http://localhost:8080/polling/start
+
+### Повторный запуск → 409
+POST http://localhost:8080/polling/start
+
+### Статус во время опроса
+GET http://localhost:8080/polling/status
+
+### Все данные
+GET http://localhost:8080/data
+
+### Данные kursrublya
+GET http://localhost:8080/data?source=kursrublya
+
+### Данные cheapshark
+GET http://localhost:8080/data?source=cheapshark
+
+### Остановка
+POST http://localhost:8080/polling/stop
+
+### Повторная остановка → 200
+POST http://localhost:8080/polling/stop
+
+### t = 0, две одинаковые задачи → 2 задачи
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{
+  "apis": ["kursrublya"],
+  "n": 2,
+  "t": 0,
+  "sources": {
+    "kursrublya": [
+      {"currency": "USD", "limit": "3"},
+      {"currency": "USD", "limit": "3"}
+    ]
+  }
+}
+
+### Остановка после t = 0
+POST http://localhost:8080/polling/stop
+
+### t = 10, две одинаковые задачи → 1 задача
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{
+  "apis": ["kursrublya"],
+  "n": 2,
+  "t": 10,
+  "sources": {
+    "kursrublya": [
+      {"currency": "USD", "limit": "3"},
+      {"currency": "USD", "limit": "3"}
+    ]
+  }
+}
+
+### Остановка
+POST http://localhost:8080/polling/stop
+
+### CSV, дозапись, файл demo, n = 1
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{
+  "apis": ["kursrublya", "freetogame"],
+  "n": 1,
+  "t": 5,
+  "format": "csv",
+  "mode": "append",
+  "fileName": "demo",
+  "sources": {
+    "kursrublya": [
+      {"currency": "USD", "limit": "3"},
+      {"currency": "EUR", "limit": "3"}
+    ],
+    "freetogame": [
+      {"platform": "pc", "category": "shooter", "sort-by": "release-date"},
+      {"platform": "browser", "category": "mmorpg"}
+    ]
+  }
+}
+
+### Данные freetogame из demo.csv
+GET http://localhost:8080/data?source=freetogame
+
+### Остановка
+POST http://localhost:8080/polling/stop
+
+### Формат из расширения → data/deals.json
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{
+  "apis": ["cheapshark"],
+  "fileName": "deals.json"
+}
+
+### Остановка
+POST http://localhost:8080/polling/stop
+
+### 400: n = 0
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"n": 0}
+
+### 400: n больше max-threads
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"n": 11}
+
+### 400: отрицательный t
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"t": -1}
+
+### 400: неизвестный API
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"apis": ["weather"]}
+
+### 400: пустой список API
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"apis": []}
+
+### 400: пустой список наборов
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"sources": {"kursrublya": []}}
+
+### 400: наборы для API не из apis
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"apis": ["cheapshark"], "sources": {"kursrublya": [{"currency": "USD"}]}}
+
+### 400: неподдерживаемое расширение
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"fileName": "records.txt"}
+
+### 400: расширение не совпадает с форматом
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"format": "json", "fileName": "records.csv"}
+
+### 400: выход из папки data
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"fileName": "../secret"}
+
+### 400: неизвестный формат
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"format": "xml"}
+
+### 400: лишнее поле
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"interval": 5}
+
+### 400: сломанный JSON
+POST http://localhost:8080/polling/start
+Content-Type: application/json
+
+{"n": 2
+
+### 400: неизвестный source в /data
+GET http://localhost:8080/data?source=weather
