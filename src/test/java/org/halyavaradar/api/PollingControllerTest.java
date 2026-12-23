@@ -72,15 +72,14 @@ class PollingControllerTest {
             {"n": "abc"}              | Некорректное тело запроса
             {"format": "xml"}         | Некорректное тело запроса
             {"aips": ["kursrublya"]}  | Некорректное тело запроса
-            {"apis": ["weather"]}     | Неверные параметры запроса
+            {"apis": ["weather"]}     | Неверные параметры запроса: Source weather does not exist
             """)
     void badRequestReturns400(String body, String error) throws Exception {
         doThrow(new InvalidPollingRequestException("Source weather does not exist")).when(pollingService).start(any());
 
         mockMvc.perform(post("/polling/start").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value(error))
-                .andExpect(jsonPath("$.details").isNotEmpty());
+                .andExpect(jsonPath("$.error").value(error));
     }
 
     @Test
