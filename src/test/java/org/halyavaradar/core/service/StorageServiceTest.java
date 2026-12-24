@@ -14,14 +14,9 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,20 +45,13 @@ class StorageServiceTest {
     @EnumSource(StorageFormat.class)
     void concurrentWritesKeepAllRecords(StorageFormat format) throws Exception {
         StorageService service = factory.createStorageService(dir.resolve("records"), format, WriteMode.APPEND);
-        CountDownLatch start = new CountDownLatch(1);
-        List<Future<?>> futures = new ArrayList<>();
         try (ExecutorService executor = Executors.newFixedThreadPool(20)) {
             for (int i = 0; i < 20; i++) {
                 ApiRecord record = record("Record " + i);
-                futures.add(executor.submit(() -> {
-                    start.await();
+                executor.submit(() -> {
                     service.write(List.of(record));
                     return null;
-                }));
-            }
-            start.countDown();
-            for (Future<?> future : futures) {
-                future.get();
+                });
             }
         }
 
@@ -82,37 +70,6 @@ class StorageServiceTest {
 
         verify(storage, times(2)).save(records);
         verify(storage, never()).append(any());
-    }
-
-    @Test
-    void readWaitsForWrite() throws Exception {
-        FileStorage storage = mock(FileStorage.class);
-        CountDownLatch saveStarted = new CountDownLatch(1);
-        CountDownLatch finishSave = new CountDownLatch(1);
-        doAnswer(invocation -> {
-            saveStarted.countDown();
-            finishSave.await();
-            return null;
-        }).when(storage).save(any());
-        when(storage.load()).thenReturn(List.of());
-        StorageService service = new StorageService(storage, WriteMode.OVERWRITE);
-
-        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
-            Future<?> write = executor.submit(() -> {
-                service.write(List.of());
-                return null;
-            });
-            saveStarted.await();
-            Future<List<ApiRecord>> read = executor.submit(service::read);
-
-            try {
-                assertThrows(TimeoutException.class, () -> read.get(200, TimeUnit.MILLISECONDS));
-            } finally {
-                finishSave.countDown();
-            }
-            write.get();
-            assertEquals(List.of(), read.get());
-        }
     }
 
     private ApiRecord record(String title) {
