@@ -76,10 +76,15 @@ class PollingTaskRunnerTest {
         verifyNoInteractions(storageService);
     }
 
-    @Test
-    void writeErrorDoesNotThrow() throws Exception {
+    static Stream<Exception> writeErrors() {
+        return Stream.of(new IOException("Disk full"), new StreamReadException("Unexpected end of input"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("writeErrors")
+    void writeErrorDoesNotThrow(Exception error) throws Exception {
         when(source.fetch(TASK.params())).thenReturn(List.of());
-        doThrow(new IOException("Disk full")).when(storageService).write(List.of());
+        doThrow(error).when(storageService).write(List.of());
 
         assertEquals(NOW, runner.run(TASK));
     }

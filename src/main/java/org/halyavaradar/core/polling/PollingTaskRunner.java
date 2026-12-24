@@ -49,7 +49,7 @@ public class PollingTaskRunner {
         log.info("[END] {} {} OK records={}", task.source(), params, records.size());
         try {
             storageService.write(records);
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) {
             log.error("Не удалось сохранить данные: источник={}, параметры={}", task.source(), params, e);
         }
         return finishedAt;
