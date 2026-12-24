@@ -66,12 +66,9 @@ class ApiHttpClientTest {
         InterruptedException interrupted = new InterruptedException();
         when(http.send(any(HttpRequest.class), any())).thenThrow(interrupted);
 
-        try {
-            ApiRequestException error = assertThrows(ApiRequestException.class, () -> client.get(uri, Map.of()));
-            assertSame(interrupted, error.getCause());
-            assertTrue(Thread.currentThread().isInterrupted());
-        } finally {
-            Thread.interrupted();
-        }
+        ApiRequestException error = assertThrows(ApiRequestException.class, () -> client.get(uri, Map.of()));
+
+        assertTrue(Thread.interrupted());
+        assertSame(interrupted, error.getCause());
     }
 }
