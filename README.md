@@ -279,7 +279,7 @@ java -jar build/libs/halyava-radar-1.0-SNAPSHOT.jar
 ./gradlew build   # тесты, проверка покрытия и сборка jar
 ```
 
-Тесты не обращаются к сети: HTTP-клиент заменяется моком Mockito, контроллеры проверяются через MockMvc, многопоточные сценарии — через `CountDownLatch` и подмену времени (`Clock`).
+Тесты не обращаются к сети: HTTP-клиент заменяется моком Mockito, контроллеры проверяются через MockMvc, планировщик — с моком пула и подменой времени (`Clock`).
 
 Покрытие считает JaCoCo. `./gradlew build` падает, если тесты покрывают меньше 70% строк. Отчёт: `build/reports/jacoco/test/html/index.html`.
 
