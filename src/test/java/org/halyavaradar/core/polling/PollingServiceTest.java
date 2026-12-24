@@ -27,9 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class PollingServiceTest {
@@ -38,13 +36,13 @@ class PollingServiceTest {
     @TempDir
     static Path dir;
 
-    private final ApiSource games = mock(ApiSource.class);
-    private final ApiSource rates = mock(ApiSource.class);
     private final PollingScheduler scheduler = mock(PollingScheduler.class);
     private final PollingService service;
 
     PollingServiceTest() {
+        ApiSource games = mock(ApiSource.class);
         when(games.getName()).thenReturn("games");
+        ApiSource rates = mock(ApiSource.class);
         when(rates.getName()).thenReturn("rates");
         Map<String, List<Map<String, String>>> sources = new LinkedHashMap<>();
         sources.put("games", List.of(Map.of("id", "1"), Map.of("id", "2")));
@@ -60,7 +58,7 @@ class PollingServiceTest {
         service.start(EMPTY_REQUEST);
 
         verify(scheduler).start(eq(List.of(new PollingTask("games", Map.of("id", "1")),
-                new PollingTask("games", Map.of("id", "2")), new PollingTask("rates", Map.of("currency", "USD")))),
+                        new PollingTask("games", Map.of("id", "2")), new PollingTask("rates", Map.of("currency", "USD")))),
                 eq(3), eq(Duration.ofSeconds(10)), any());
     }
 
