@@ -74,6 +74,25 @@ class PollingSchedulerTest {
     }
 
     @Test
+    void interruptedStopKeepsFlag() {
+        ScheduledFuture<?> future = mock(ScheduledFuture.class);
+        doReturn(future).when(pool).schedule(any(Runnable.class), anyLong(), any(TimeUnit.class));
+        when(runner.run(TASKS.getFirst())).thenAnswer(invocation -> {
+            Thread.currentThread().interrupt();
+            scheduler.stop();
+            return NOW;
+        });
+        scheduler.start(List.of(TASKS.getFirst()), 1, Duration.ofSeconds(10), runner);
+        ArgumentCaptor<Runnable> firstRun = ArgumentCaptor.forClass(Runnable.class);
+        verify(pool).schedule(firstRun.capture(), eq(0L), eq(TimeUnit.MILLISECONDS));
+
+        firstRun.getValue().run();
+
+        assertTrue(Thread.interrupted());
+        verify(future, never()).cancel(false);
+    }
+
+    @Test
     void runsAtMostNTasksConcurrently() throws Exception {
         CountDownLatch started = new CountDownLatch(TASKS.size());
         CountDownLatch release = new CountDownLatch(1);
